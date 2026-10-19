@@ -495,6 +495,7 @@ body{
   display:flex;flex-direction:column;align-items:center;gap:4px;width:78px;
   background:#fff;border:2px solid var(--cream-dk);border-radius:12px;padding:9px 4px;text-align:center;
 }
-.badge-chip i{font-style:normal;font-size:24px;line-height:1}
+.badge-art{display:block;flex:none;width:56px;height:56px;object-fit:contain;overflow:hidden}
+.badge-heading-icon{width:26px;height:26px;object-fit:contain;vertical-align:middle;margin-right:4px}
 .badge-chip small{font-size:9px;color:#5B7191;line-height:1.25}
 .badge-chip:not(.earned){opacity:.35;filter:grayscale(1)}

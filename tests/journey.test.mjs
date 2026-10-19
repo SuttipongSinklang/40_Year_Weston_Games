@@ -115,11 +115,19 @@ test('crossing into proximity refreshes the lock even without reaching a stop', 
   }
 });
 
-test('first arrival opens the reveal, dismissing remembers it, and later destinations reveal separately', async () => {
+function clickStage(screen, stage) {
+  screen.element('journeyNodes').click({ target: { closest: selector => selector === '[data-stage]' ? { dataset: { stage: String(stage) } } : null } });
+}
+
+test('arrival waits for a click; opening one destination never automatically opens the next', async () => {
   const screen = await load({ visible: true, initial: { owner: 'a', total: 99, state: 'saved' } });
   const dialog = screen.element('journeyRevealDialog');
   assert.ok(!dialog.open);
   screen.update({ owner: 'a', total: 100, state: 'saved' });
+  assert.ok(!dialog.open);
+  assert.ok(screen.element('journeyNodes').innerHTML.includes('กดเพื่อเปิด'));
+  assert.ok(!screen.element('journeyNodes').innerHTML.includes('หัวหิน'));
+  clickStage(screen, 1);
   assert.equal(dialog.open, true);
   assert.ok(dialog.innerHTML.includes('หัวหิน'));
   assert.ok(dialog.innerHTML.includes('journey-reveal-lock'));
@@ -129,8 +137,28 @@ test('first arrival opens the reveal, dismissing remembers it, and later destina
   screen.update({ owner: 'a', total: 150, state: 'saved' });
   assert.equal(dialog.open, false, 'checkpoints do not announce a destination');
   screen.update({ owner: 'a', total: 200, state: 'saved' });
+  assert.equal(dialog.open, false);
+  clickStage(screen, 2);
   assert.equal(dialog.open, true);
   assert.ok(dialog.innerHTML.includes('เชียงใหม่'));
+});
+
+test('a score jump keeps every new destination closed until selected, in any order', async () => {
+  const screen = await load({ visible: true });
+  clickStage(screen, 1);
+  assert.ok(!screen.element('journeyRevealDialog').open, 'insufficient points cannot play the reveal');
+  screen.element('journeyDestinationDialog').close();
+  screen.update({ owner: 'a', total: 300, state: 'saved' });
+  assert.ok(!screen.element('journeyRevealDialog').open);
+  assert.equal((screen.element('journeyNodes').innerHTML.match(/class="journey-open-prompt"/g) || []).length, 5, 'three destinations and two checkpoints wait for clicks');
+  clickStage(screen, 3);
+  assert.ok(screen.element('journeyRevealDialog').innerHTML.includes('ไต้หวัน'));
+  screen.element('journeyRevealDialog').close();
+  assert.ok(!screen.element('journeyRevealDialog').open);
+  assert.ok(!screen.element('journeyNodes').innerHTML.includes('หัวหิน'));
+  assert.ok(!screen.element('journeyNodes').innerHTML.includes('เชียงใหม่'));
+  assert.ok(screen.element('journeyNodes').innerHTML.includes('ไต้หวัน'));
+  assert.equal((screen.element('journeyNodes').innerHTML.match(/class="journey-open-prompt"/g) || []).length, 4);
 });
 
 test('reset starts the map at zero, keeps earned activity, counts new points and can be undone', async () => {
@@ -150,6 +178,9 @@ test('reset starts the map at zero, keeps earned activity, counts new points and
 });
 async function load({ initial = { owner: 'a', total: 0, state: 'saved' }, cached = null, visible = false } = {}) {
   const elements = new Map(), events = new Map(), storage = new Map();
+  // Existing players migrate their already viewed destinations from the legacy cache.
+  const previous = Math.min(5, Math.floor(initial.total / 100));
+  storage.set(`weston-journey-reveals-v1:${initial.owner}`, JSON.stringify({ seen: previous, known: previous }));
   if (cached) storage.set('weston-journey-missions-v1', JSON.stringify(cached));
   function element(id) {
     if (!elements.has(id)) elements.set(id, { id, style: {}, innerHTML: '', textContent: '', dataset: {}, hidden: false,
@@ -186,10 +217,12 @@ test('map reacts to live workout totals and reloads from score, including a jump
   assert.equal(screen.element('journeyScore').textContent, '990');
   assert.ok(!screen.element('journeyNodes').innerHTML.includes('หัวหิน'));
   screen.update({ owner: 'a', total: 100, state: 'saved' });
+  clickStage(screen, 1);
   assert.ok(screen.element('journeyNodes').innerHTML.includes('หัวหิน'));
   assert.ok(!screen.element('journeyNodes').innerHTML.includes('เชียงใหม่'));
   assert.equal(screen.element('journeyCharacter')['aria-label'], 'ตัวละครของคุณที่หัวหิน');
   screen.update({ owner: 'a', total: 400, state: 'saved' });
+  clickStage(screen, 4);
   assert.equal(screen.element('journeyCharacter')['aria-label'], 'ตัวละครของคุณที่ญี่ปุ่น');
   const reloaded = await load({ initial: { owner: 'a', total: 400, state: 'offline' } });
   assert.equal(reloaded.element('journeyCharacter')['aria-label'], 'ตัวละครของคุณที่ญี่ปุ่น');
@@ -220,6 +253,7 @@ test('character and completed route advance at a checkpoint, survive reload, the
   const reloaded = await load({ initial: { owner: 'a', total: 150, state: 'offline' } });
   assert.equal(reloaded.element('journeyCharacter')['aria-label'], 'ตัวละครของคุณที่เช็คพอยต์หลังหัวหิน');
   screen.update({ owner: 'a', total: 200, state: 'saved' });
+  clickStage(screen, 2);
   assert.equal(screen.element('journeyCharacter')['aria-label'], 'ตัวละครของคุณที่เชียงใหม่');
   assert.ok(!screen.element('journeyCharacter').className.includes('at-checkpoint'));
 });
@@ -234,8 +268,11 @@ test('checkpoint buttons and their detail dialog use locked question marks and d
   assert.equal(screen.element('journeyDestinationTitle').textContent, 'เช็คพอยต์ปริศนา');
   assert.ok(screen.element('journeyDestinationArt').innerHTML.includes('?</b>'));
   screen.update({ owner: 'a', total: 150, state: 'saved' });
-  assert.equal((screen.element('journeyNodes').innerHTML.match(/journey-checkpoint-lock/g) || []).length, 3);
+  assert.equal((screen.element('journeyNodes').innerHTML.match(/journey-checkpoint-lock/g) || []).length, 4, 'a reached checkpoint stays locked until clicked');
+  assert.ok(screen.element('journeyNodes').innerHTML.includes('data-node-art="checkpointReady"'));
   clickCheckpoint();
+  assert.equal((screen.element('journeyNodes').innerHTML.match(/journey-checkpoint-lock/g) || []).length, 3);
+  assert.ok(screen.element('journeyNodes').innerHTML.includes('data-node-art="checkpointDone"'));
   assert.equal(screen.element('journeyDestinationTitle').textContent, 'ปลดล็อกเช็คพอยต์แล้ว');
   assert.ok(screen.element('journeyDestinationDescription').textContent.includes('ภายหลัง'));
   assert.ok(!screen.element('journeyDestinationDescription').textContent.includes('5 วัน'));

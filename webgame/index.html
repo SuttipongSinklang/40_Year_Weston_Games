@@ -8,12 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600;700&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=31">
+<link rel="stylesheet" href="css/style.css?v=32">
 <link rel="stylesheet" href="assets/vendor/leaflet/dist/leaflet.css">
 <link rel="stylesheet" href="css/running.css?v=5">
 <link rel="stylesheet" href="css/profile.css?v=5">
 <link rel="stylesheet" href="css/tournament.css?v=1">
-<link rel="stylesheet" href="css/goal-map.css?v=20261014-6">
+<link rel="stylesheet" href="css/goal-map.css?v=20261019-4">
 <script type="importmap">
 {
   "imports": {
@@ -139,11 +139,11 @@
         <div class="journey-heading">
           <img src="assets/icons/target.png" alt="" width="44" height="44">
           <div><p class="journey-eyebrow">YOUR NEXT ADVENTURE</p><h2>เป้าหมาย</h2></div>
-          <button id="journeyJournal" class="journey-journal" type="button" aria-label="เปิดสมุดการเดินทางและเหรียญตรา"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 3h14v18H5zM9 3v18M12 8h4M12 12h4M3 7h4M3 12h4M3 17h4"/></svg></button>
+          <button id="journeyJournal" class="journey-journal" type="button" aria-label="เปิดสมุดการเดินทางและเหรียญตรา"><svg class="journey-control-art" viewBox="80 10 790 865" aria-hidden="true" focusable="false"><image href="assets/journey/control-icons.png" width="1774" height="887"/></svg></button>
         </div>
         <div class="journey-score-panel">
-          <div class="journey-score"><span>คะแนนสะสม</span><strong><i aria-hidden="true">★</i> <b id="journeyScore">0</b></strong></div>
-          <div class="journey-next"><span id="journeyNextLabel">จุดหมายถัดไป</span><strong><i aria-hidden="true">★</i> <b id="journeyNextScore">1,000</b></strong></div>
+          <div class="journey-score"><span>คะแนนสะสม</span><strong><img class="journey-star" src="assets/journey/golden-star.png" width="24" height="24" alt="" aria-hidden="true"> <b id="journeyScore">0</b></strong></div>
+          <div class="journey-next"><span id="journeyNextLabel">จุดหมายถัดไป</span><strong><img class="journey-star" src="assets/journey/golden-star.png" width="24" height="24" alt="" aria-hidden="true"> <b id="journeyNextScore">1,000</b></strong></div>
           <div id="journeyProgress" class="journey-progress" role="progressbar" aria-label="ความคืบหน้าสู่จุดหมายถัดไป" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0"><span id="journeyProgressFill"></span></div>
           <p id="journeyProgressText">อีก 1,000 แต้ม เปิดจุดหมายใหม่</p>
         </div>
@@ -158,7 +158,7 @@
             <div id="journeyCharacter" class="journey-character" role="img" aria-label="ตัวละครของคุณที่จุดเริ่มต้น"><span class="journey-you">คุณอยู่ที่นี่</span><canvas id="journeyCharacterCanvas" width="200" height="280" aria-hidden="true"></canvas><span id="journeyCharacterFallback" class="journey-character-fallback" aria-hidden="true">🧍</span></div>
           </div>
         </div>
-        <button id="journeyRecenter" class="journey-recenter" type="button" aria-label="กลับไปที่ตัวละครของฉัน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+        <button id="journeyRecenter" class="journey-recenter" type="button" aria-label="กลับไปที่ตัวละครของฉัน"><svg class="journey-control-art" viewBox="970 0 740 855" aria-hidden="true" focusable="false"><image href="assets/journey/control-icons.png" width="1774" height="887"/></svg></button>
         <p id="journeySync" class="journey-sync" role="status">กำลังอัปเดตคะแนนสะสม…</p>
       </div>
     </div>
@@ -371,7 +371,7 @@
 
 </div>
 
-<script type="module" src="js/goals-home.js?v=20261014-7"></script>
+<script type="module" src="js/goals-home.js?v=20261019-4"></script>
 <script type="module" src="js/navigation.js?v=6"></script>
 <button id="profileOpen" class="profile-open" type="button" hidden>ข้อมูลผู้เล่น</button>
 <dialog id="profileDialog" aria-labelledby="profileTitle">
@@ -405,6 +405,6 @@
 </dialog>
 <script type="module" src="js/profile.js?v=15"></script>
 <script type="module" src="js/tournament.js?v=8"></script>
-<script type="module" src="js/main.js?v=20261014-1"></script>
+<script type="module" src="js/main.js?v=20261019-1"></script>
 </body>
 </html>

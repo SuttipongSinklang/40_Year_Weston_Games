@@ -9,7 +9,7 @@ import './social-home.js?v=20261012-2';
 import './announcements-home.js?v=20261012-2';
 import './home-stats.js?v=20261012-5';
 import './calendar-home.js?v=20261012-2';
-import './achievements-home.js?v=20261012-2';
+import './achievements-home.js?v=20261019-1';
 let setPhotoHead;
 window.addEventListener('profilechange',event=>{if(character){character.rotation.y=0;lastInput=performance.now();}setPhotoHead?.(event.detail?.photo).catch(()=>toast('สร้างหัว 3D ไม่ได้ กรุณาถ่ายใบหน้าคนหน้าตรงใหม่'));});
 

@@ -1,7 +1,7 @@
 import { connect, playerSession, snapshot, subscribe } from './data.js?v=20261012-2';
 import { journeyForScore, journeyLayout, journeyPath, journeyMapPoint, travelScore, MILESTONE_POINTS } from './journey-model.js?v=20261014-6';
 import { createJourneyMotion } from './journey-motion.js?v=20261014-5';
-import { createJourneyReveals } from './journey-reveals.js?v=20261014-7';
+import { createJourneyReveals } from './journey-reveals.js?v=20261019-2';
 
 const el = id => document.getElementById(id);
 const screen = el('screen-goal');
@@ -11,6 +11,7 @@ const marker = el('journeyCharacter');
 const layout = journeyLayout();
 const number = value => value.toLocaleString('en-US');
 const CACHE_KEY = 'weston-journey-missions-v1';
+const star = '<img class="journey-star" src="assets/journey/golden-star.png" width="24" height="24" alt="" aria-hidden="true">';
 const lock = '<svg viewBox="0 0 24 28" fill="none" aria-hidden="true"><path d="M6 12V8a6 6 0 0 1 12 0v4" stroke="currentColor" stroke-width="3.5"/><rect x="2" y="11" width="20" height="16" rx="5" fill="currentColor"/></svg>';
 let game = snapshot();
 let missionOwner = game.owner;
@@ -29,6 +30,7 @@ let following = false;
 let manualExplore = false;
 let lastSeenPosition = journey.position;
 const discoveries = createJourneyReveals(localStorage);
+const checkpointDiscoveries = createJourneyReveals(localStorage, 'weston-journey-checkpoints-v1');
 let activeReveal = null;
 let replayStage = null;
 const isVisible = () => screen.classList.contains('active') && !document.hidden;
@@ -42,7 +44,7 @@ const motion = createJourneyMotion({
 
 function mapSignature() {
   const near = [...journey.stops, ...journey.checkpoints].find(point => point.nearUnlock);
-  return `${journey.anchorPosition}:${journey.isTravelling}:${near?.points || ''}`;
+  return `${journey.anchorPosition}:${journey.isTravelling}:${near?.points || ''}:${journey.stops.filter(stop => discoveries.isOpened(stop.stage)).map(stop => stop.stage).join(',')}:${journey.checkpoints.filter(point => checkpointDiscoveries.isOpened(point.stage)).map(point => point.stage).join(',')}`;
 }
 
 function panTo(position, smooth = false) {
@@ -63,7 +65,6 @@ function drawPosition(position, { moving }) {
   if (isVisible()) {
     lastSeenPosition = position;
     if (following) panTo(position);
-    if (!moving) maybeReveal();
   }
 }
 
@@ -80,7 +81,20 @@ function artStyle(index) {
 }
 
 function postcard(stop) {
-  return `<span class="journey-postcard"><span class="journey-place-art" style="${artStyle(stop.art)}"></span><b>${stop.name}</b><small><i aria-hidden="true">★</i> ${number(stop.points)} แต้ม</small></span>`;
+  return `<span class="journey-postcard"><span class="journey-place-art" style="${artStyle(stop.art)}"></span><b>${stop.name}</b><small>${star} ${number(stop.points)} แต้ม</small></span>`;
+}
+
+const NODE_VIEWS = {
+  mainLocked: '40 30 470 385', mainReady: '535 30 470 385', mainDone: '1026 30 470 385',
+  checkpointLocked: '96 421 351 274', checkpointReady: '588 421 351 274', checkpointDone: '1080 421 351 274',
+  silverLock: '145 697 260 309', goldLock: '635 696 260 309', start: '1035 691 443 315',
+};
+function nodeArtwork(name) {
+  return `<svg class="journey-node-art" data-node-art="${name}" viewBox="${NODE_VIEWS[name]}" aria-hidden="true" focusable="false"><image href="assets/journey/map-nodes.png" width="1536" height="1024"/></svg>`;
+}
+
+function visibleCurrentName() {
+  return journey.stops.reduce((name, stop) => stop.unlocked && !discoveries.isOpened(stop.stage) ? name.replace(stop.name, 'จุดหมายปริศนา') : name, journey.currentName);
 }
 
 function paintMap() {
@@ -90,18 +104,22 @@ function paintMap() {
   el('journeyPath').setAttribute('viewBox', `0 0 400 ${layout.height}`);
   el('journeyPath').setAttribute('preserveAspectRatio', 'none');
   el('journeyPath').innerHTML = `<path class="journey-road-shadow" d="${path}"/><path class="journey-road-edge" d="${path}"/><path class="journey-road" d="${path}"/><path class="journey-road-dots" d="${path}"/><path id="journeyCompletedPath" class="journey-road-complete" d="${completedPath}"/>`;
-  el('journeyNodes').innerHTML = `<button type="button" class="journey-stop journey-start ${journey.position === 0 ? 'is-current' : 'is-reached'}" data-stage="0" style="left:50%;top:${layout.points[0].y}px" aria-label="จุดเริ่มต้น${journey.position === 0 ? ' คุณอยู่ที่นี่' : ''}" ${journey.position === 0 ? 'aria-current="step"' : ''}><span class="journey-platform"><span aria-hidden="true">${journey.reached ? '✓' : '✦'}</span></span><span class="journey-start-label">จุดเริ่มต้น</span></button>`
+  el('journeyNodes').innerHTML = `<button type="button" class="journey-stop journey-start ${journey.position === 0 ? 'is-current' : 'is-reached'}" data-stage="0" style="left:50%;top:${layout.points[0].y}px" aria-label="จุดเริ่มต้น${journey.position === 0 ? ' คุณอยู่ที่นี่' : ''}" ${journey.position === 0 ? 'aria-current="step"' : ''}><span class="journey-platform">${nodeArtwork(journey.position === 0 ? 'start' : 'mainDone')}</span><span class="journey-start-label">จุดเริ่มต้น</span></button>`
     + journey.stops.map(stop => {
       const point = layout.points[stop.stage];
       const current = stop.stage === journey.position;
-      const label = stop.unlocked ? `${stop.name} ${number(stop.points)} แต้ม ${current ? 'คุณอยู่ที่นี่' : 'เดินทางถึงแล้ว'}` : `จุดหมายลับที่ ${stop.stage} ต้องมี ${number(stop.points)} แต้ม ยังไม่เปิด`;
-      return `<button type="button" class="journey-stop ${stop.stage % 2 ? 'is-left' : 'is-right'} ${stop.unlocked ? 'is-reached' : 'is-locked'} ${stop.nearUnlock ? 'is-near-unlock' : ''} ${current ? 'is-current' : ''}" data-stage="${stop.stage}" style="left:${point.x / 4}%;top:${point.y}px" aria-label="${label}" ${current ? 'aria-current="step"' : ''}><span class="journey-platform">${stop.unlocked ? '<span class="journey-check" aria-hidden="true">✓</span>' : `<span class="journey-lock">${lock}<b aria-hidden="true">?</b></span>`}</span>${stop.unlocked ? postcard(stop) : `<span class="journey-mystery-label"><i aria-hidden="true">★</i> ${number(stop.points)} <small>แต้ม</small></span>`}<span class="journey-stage-number" aria-hidden="true">${String(stop.stage).padStart(2, '0')}</span></button>`;
+      const opened = stop.unlocked && discoveries.isOpened(stop.stage);
+      const ready = stop.unlocked && !opened;
+      const label = opened ? `${stop.name} ${number(stop.points)} แต้ม ${current ? 'คุณอยู่ที่นี่' : 'เดินทางถึงแล้ว'}` : ready ? `จุดหมายที่ ${stop.stage} ${number(stop.points)} แต้ม กดเพื่อเปิด` : `จุดหมายลับที่ ${stop.stage} ต้องมี ${number(stop.points)} แต้ม ยังไม่เปิด`;
+      return `<button type="button" class="journey-stop ${stop.stage % 2 ? 'is-left' : 'is-right'} ${opened ? 'is-reached' : 'is-locked'} ${ready ? 'is-ready' : ''} ${stop.nearUnlock ? 'is-near-unlock' : ''} ${current ? 'is-current' : ''}" data-stage="${stop.stage}" style="left:${point.x / 4}%;top:${point.y}px" aria-label="${label}" ${current ? 'aria-current="step"' : ''}><span class="journey-platform">${nodeArtwork(opened ? 'mainDone' : ready ? 'mainReady' : 'mainLocked')}${opened ? '' : `<span class="journey-lock">${nodeArtwork(ready ? 'goldLock' : 'silverLock')}</span>`}</span>${opened ? postcard(stop) : `<span class="journey-mystery-label">${star} ${number(stop.points)} <small>แต้ม</small>${ready ? '<strong class="journey-open-prompt">กดเพื่อเปิด ✦</strong>' : ''}</span>`}<span class="journey-stage-number" aria-hidden="true">${String(stop.stage).padStart(2, '0')}</span></button>`;
     }).join('') + journey.checkpoints.map(checkpoint => {
       const point = journeyMapPoint(layout, checkpoint.position);
       const current = checkpoint.position === journey.position;
-      return `<button type="button" class="journey-checkpoint ${checkpoint.stage % 2 ? 'label-right' : 'label-left'} ${checkpoint.unlocked ? 'is-reached' : 'is-locked'} ${checkpoint.nearUnlock ? 'is-near-unlock' : ''} ${current ? 'is-current' : ''}" data-checkpoint="${checkpoint.stage}" style="left:${point.x / 4}%;top:${point.y}px" aria-label="เช็คพอยต์ ${number(checkpoint.points)} แต้ม ${current ? 'คุณอยู่ที่นี่' : checkpoint.unlocked ? 'ปลดล็อกแล้ว' : 'ยังล็อก'}" ${current ? 'aria-current="step"' : ''}><span class="journey-checkpoint-pad" aria-hidden="true">${checkpoint.unlocked ? '✓' : `<span class="journey-checkpoint-lock">${lock}<b>?</b></span>`}</span><span class="journey-checkpoint-label">${number(checkpoint.points)} <small>แต้ม</small></span></button>`;
+      const opened = checkpoint.unlocked && checkpointDiscoveries.isOpened(checkpoint.stage);
+      const ready = checkpoint.unlocked && !opened;
+      return `<button type="button" class="journey-checkpoint ${checkpoint.stage % 2 ? 'label-right' : 'label-left'} ${opened ? 'is-reached' : 'is-locked'} ${ready ? 'is-ready' : ''} ${checkpoint.nearUnlock ? 'is-near-unlock' : ''} ${current ? 'is-current' : ''}" data-checkpoint="${checkpoint.stage}" style="left:${point.x / 4}%;top:${point.y}px" aria-label="เช็คพอยต์ ${number(checkpoint.points)} แต้ม ${ready ? 'กดเพื่อเปิด' : current ? 'คุณอยู่ที่นี่' : opened ? 'ปลดล็อกแล้ว' : 'ยังล็อก'}" ${current ? 'aria-current="step"' : ''}><span class="journey-checkpoint-pad" aria-hidden="true">${nodeArtwork(opened ? 'checkpointDone' : ready ? 'checkpointReady' : 'checkpointLocked')}${opened ? '' : `<span class="journey-checkpoint-lock">${nodeArtwork(ready ? 'goldLock' : 'silverLock')}</span>`}</span><span class="journey-checkpoint-label">${number(checkpoint.points)} <small>แต้ม</small>${ready ? '<strong class="journey-open-prompt">กดเพื่อเปิด ✦</strong>' : ''}</span></button>`;
     }).join('');
-  marker.setAttribute('aria-label', `ตัวละครของคุณ${journey.isTravelling ? '' : 'ที่'}${journey.currentName}`);
+  marker.setAttribute('aria-label', `ตัวละครของคุณ${journey.isTravelling ? '' : 'ที่'}${visibleCurrentName()}`);
   marker.querySelector('.journey-you').textContent = journey.isTravelling ? 'กำลังเดินทาง' : 'คุณอยู่ที่นี่';
   paintedStage = mapSignature();
 }
@@ -110,13 +128,15 @@ function render({ resetPosition = false } = {}) {
   if (resetPosition) { activeReveal = null; reveal.close(); }
   journey = journeyForScore(currentJourneyScore());
   discoveries.observe(game.owner, journey.reached);
+  checkpointDiscoveries.observe(game.owner, journey.checkpoints.filter(point => point.unlocked).length);
   el('journeyScore').textContent = number(journey.score);
   el('journeyNextLabel').textContent = journey.complete ? 'เดินทางครบแล้ว' : 'จุดหมายถัดไป';
   el('journeyNextScore').textContent = journey.next ? number(journey.next.points) : 'ครบทุกจุด';
   el('journeyProgressFill').style.width = `${journey.progress / MILESTONE_POINTS * 100}%`;
   el('journeyProgress').setAttribute('aria-valuenow', String(journey.progress));
   el('journeyProgress').setAttribute('aria-valuetext', journey.complete ? 'เดินทางถึงทุกจุดหมายแล้ว' : `${number(journey.remaining)} แต้มถึงจุดหมายถัดไป`);
-  el('journeyProgressText').textContent = journey.complete ? 'เก่งมาก! คุณสำรวจครบทุกจุดหมายแล้ว' : `อีก ${number(journey.remaining)} แต้ม เปิดจุดหมายใหม่`;
+  const readyCount = journey.stops.filter(stop => stop.unlocked && !discoveries.isOpened(stop.stage)).length;
+  el('journeyProgressText').textContent = readyCount ? `มี ${readyCount} จุดหมายพร้อมเปิด · กดแม่กุญแจบนแผนที่` : journey.complete ? 'เก่งมาก! คุณสำรวจครบทุกจุดหมายแล้ว' : `อีก ${number(journey.remaining)} แต้ม เปิดจุดหมายใหม่`;
   if (paintedStage !== mapSignature()) {
     paintMap();
   }
@@ -124,13 +144,14 @@ function render({ resetPosition = false } = {}) {
     following = isVisible() && !manualExplore;
     motion.moveTo(journey.position, { animate: !resetPosition && isVisible() && !reducedMotion() });
   }
-  maybeReveal();
+  el('journeySync').hidden = false;
   if (!navigator.onLine || ['offline', 'error', 'setup'].includes(game.state)) {
     el('journeySync').textContent = 'แสดงคะแนนที่เก็บในเครื่อง · อัปเดตเมื่อเชื่อมต่อ';
   } else if (refreshing || ['connecting', 'syncing'].includes(game.state)) {
     el('journeySync').textContent = 'กำลังอัปเดตคะแนนสะสม…';
   } else {
-    el('journeySync').textContent = 'เล่น + ทำภารกิจ · ทุก 1,000 แต้ม เปิดโลกใหม่';
+    el('journeySync').textContent = '';
+    el('journeySync').hidden = true;
   }
 }
 
@@ -193,6 +214,7 @@ function refreshMissions() {
       missionPoints = points;
       try { localStorage.setItem(CACHE_KEY, JSON.stringify({ owner: missionOwner, points })); } catch { /* map also works without storage */ }
     } catch {
+      el('journeySync').hidden = false;
       el('journeySync').textContent = 'ยังอัปเดตแต้มภารกิจไม่ได้ · ใช้ข้อมูลล่าสุดในเครื่อง';
       return;
     } finally {
@@ -228,6 +250,10 @@ el('journeyNodes').addEventListener('click', event => {
     el('journeyReplay').hidden = true;
     const checkpoint = journey.checkpoints.find(point => point.stage === Number(checkpointButton.dataset.checkpoint));
     if (!checkpoint) return;
+    if (checkpoint.unlocked && !checkpointDiscoveries.isOpened(checkpoint.stage)) {
+      checkpointDiscoveries.acknowledge(checkpoint.stage);
+      render();
+    }
     const art = el('journeyDestinationArt');
     art.className = 'journey-detail-mystery';
     art.style.cssText = '';
@@ -235,7 +261,7 @@ el('journeyNodes').addEventListener('click', event => {
     el('journeyDestinationKicker').textContent = 'CHECKPOINT';
     el('journeyDestinationTitle').textContent = checkpoint.unlocked ? checkpoint.benefit?.title || 'ปลดล็อกเช็คพอยต์แล้ว' : 'เช็คพอยต์ปริศนา';
     el('journeyDestinationDescription').textContent = checkpoint.unlocked ? checkpoint.benefit?.description || 'รายละเอียดสิทธิพิเศษของจุดนี้จะแจ้งให้ทราบภายหลัง' : 'สะสมคะแนนให้ถึงเกณฑ์เพื่อปลดล็อกจุดนี้ รายละเอียดภายในยังถูกซ่อนไว้ในสายหมอก';
-    el('journeyDestinationPoints').textContent = `★ ${number(checkpoint.points)} แต้ม · ${checkpoint.unlocked ? 'ปลดล็อกแล้ว' : `อีก ${number(checkpoint.points - journey.score)} แต้ม`}`;
+    el('journeyDestinationPoints').innerHTML = `${star} ${number(checkpoint.points)} แต้ม · ${checkpoint.unlocked ? 'ปลดล็อกแล้ว' : `อีก ${number(checkpoint.points - journey.score)} แต้ม`}`;
     detail.showModal();
     return;
   }
@@ -243,24 +269,28 @@ el('journeyNodes').addEventListener('click', event => {
   if (!button) return;
   const stage = Number(button.dataset.stage);
   const stop = journey.stops[stage - 1];
+  if (stop?.unlocked && !discoveries.isOpened(stage)) {
+    showReveal(stop);
+    return;
+  }
   replayStage = stop?.unlocked ? stop.stage : null;
   el('journeyReplay').hidden = !replayStage;
   const art = el('journeyDestinationArt');
-  art.className = stop?.unlocked ? 'journey-detail-art journey-place-art' : 'journey-detail-mystery';
+  art.className = stage === 0 ? 'journey-detail-art journey-detail-campus' : stop?.unlocked ? 'journey-detail-art journey-place-art' : 'journey-detail-mystery';
   art.style.cssText = stop?.unlocked ? artStyle(stop.art) : '';
-  art.innerHTML = stop?.unlocked ? '' : stage ? `${lock}<b>?</b>` : '<span aria-hidden="true">✦</span>';
+  art.innerHTML = stop?.unlocked ? '' : stage ? `${lock}<b>?</b>` : '<img src="assets/journey/weston-myer-campus.png" alt="อาคาร Weston Myer ใต้ท้องฟ้าสีคราม">';
   el('journeyDestinationKicker').textContent = stage ? `DESTINATION ${String(stage).padStart(2, '0')}` : 'LET THE ADVENTURE BEGIN';
   el('journeyDestinationTitle').textContent = stop?.unlocked ? stop.name : stage ? 'จุดหมายลับในสายหมอก' : 'ทุกการเดินทาง เริ่มได้วันนี้';
-  el('journeyDestinationDescription').textContent = stop?.unlocked ? stop.description : stage ? 'เก็บแต้มจากการเล่นและทำภารกิจให้ถึงเป้าหมาย แล้วหมอกจะเปิดให้เห็นสถานที่ใหม่' : 'ออกกำลังกายกับตัวละครและทำภารกิจ เก็บครบทุก 1,000 แต้มเพื่อเดินทางไปยังสถานที่ถัดไป';
-  el('journeyDestinationPoints').textContent = stop ? stop.unlocked ? `★ ${number(stop.points)} แต้ม · เดินทางถึงแล้ว` : `★ ${number(stop.points)} แต้ม · อีก ${number(Math.max(0, stop.points - journey.score))} แต้ม` : 'เล่นกับตัวละคร 1 ครั้ง = 10 แต้ม + คะแนนภารกิจ';
+  el('journeyDestinationDescription').textContent = stop?.unlocked ? stop.description : stage ? 'เก็บแต้มจากการเล่นและทำภารกิจให้ถึงเป้าหมาย แล้วกดแม่กุญแจเพื่อเปิดสถานที่ด้วยตัวเอง' : 'ออกกำลังกายกับตัวละครและทำภารกิจ เก็บครบทุก 1,000 แต้มเพื่อเดินทางไปยังสถานที่ถัดไป';
+  el('journeyDestinationPoints').innerHTML = stop ? stop.unlocked ? `${star} ${number(stop.points)} แต้ม · เดินทางถึงแล้ว` : `${star} ${number(stop.points)} แต้ม · อีก ${number(Math.max(0, stop.points - journey.score))} แต้ม` : 'เล่นกับตัวละคร 1 ครั้ง = 10 แต้ม + คะแนนภารกิจ';
   detail.showModal();
 });
 
 const journal = createDialog('journeyJournalDialog', 'journeyJournalTitle');
-journal.innerHTML = '<button type="button" class="journey-dialog-close" aria-label="ปิดสมุดการเดินทาง">×</button><p class="journey-eyebrow">MY TRAVEL JOURNAL</p><h3 id="journeyJournalTitle">สมุดการเดินทาง</h3><p>ทุกความพยายาม พาคุณเข้าใกล้โลกใบใหม่</p><div class="journey-journal-rule"><strong>★ ทุก 1,000 แต้ม = 1 จุดหมาย</strong><span>เล่นกับตัวละคร 1 ครั้ง ได้ 10 แต้ม<br>ทำภารกิจสำเร็จ ได้แต้มตามที่ภารกิจกำหนด<br>คะแนนสะสมไม่ถูกหักเมื่อปลดล็อก</span></div><p id="journeyJournalSummary"></p><div id="goalList" class="goal-list"><p class="journey-badges-loading">เหรียญตราจะปรากฏเมื่อเชื่อมต่อข้อมูลสำเร็จ</p></div><p class="journey-journal-footnote">สถานที่บนแผนที่คือหมุดความสำเร็จในเกม</p>';
+journal.innerHTML = '<button type="button" class="journey-dialog-close" aria-label="ปิดสมุดการเดินทาง">×</button><p class="journey-eyebrow">MY TRAVEL JOURNAL</p><h3 id="journeyJournalTitle">สมุดการเดินทาง</h3><p>ทุกความพยายาม พาคุณเข้าใกล้โลกใบใหม่</p><div class="journey-journal-rule"><strong><img class="journey-star" src="assets/journey/golden-star.png" width="24" height="24" alt="" aria-hidden="true"> ทุก 1,000 แต้ม = 1 จุดหมาย</strong><span>เล่นกับตัวละคร 1 ครั้ง ได้ 10 แต้ม<br>ทำภารกิจสำเร็จ ได้แต้มตามที่ภารกิจกำหนด<br>คะแนนสะสมไม่ถูกหักเมื่อปลดล็อก</span></div><p id="journeyJournalSummary"></p><div id="goalList" class="goal-list"><p class="journey-badges-loading">เหรียญตราจะปรากฏเมื่อเชื่อมต่อข้อมูลสำเร็จ</p></div><p class="journey-journal-footnote">สถานที่บนแผนที่คือหมุดความสำเร็จในเกม</p>';
 journal.querySelector('.journey-dialog-close').addEventListener('click', () => journal.close());
 el('journeyJournal').addEventListener('click', () => {
-  el('journeyJournalSummary').textContent = `ค้นพบแล้ว ${journey.reached} / ${journey.stops.length} จุดหมาย · ${journey.currentName}`;
+  el('journeyJournalSummary').textContent = `เปิดแล้ว ${journey.stops.filter(stop => stop.unlocked && discoveries.isOpened(stop.stage)).length} / ${journey.stops.length} จุดหมาย · ${visibleCurrentName()}`;
   el('journeyUndoReset').hidden = scoreBaseline() === 0;
   journal.showModal();
 });
@@ -277,6 +307,7 @@ function restartJourney(restore = false) {
     return;
   }
   discoveries.reset(journeyForScore(currentJourneyScore()).reached);
+  checkpointDiscoveries.reset(journeyForScore(currentJourneyScore()).checkpoints.filter(point => point.unlocked).length);
   render({ resetPosition: true });
   lastSeenPosition = journey.position;
   manualExplore = false;
@@ -291,31 +322,23 @@ const reveal = createDialog('journeyRevealDialog', 'journeyRevealTitle');
 reveal.className = 'journey-reveal';
 function showReveal(stop, replay = false) {
   activeReveal = { stage: stop.stage, replay };
+  if (!replay) { discoveries.acknowledge(stop.stage); render(); }
   reveal.innerHTML = `<div class="journey-reveal-scene">
     <svg class="journey-reveal-art" viewBox="${stop.art % 3 * 100} ${Math.floor(stop.art / 3) * 100} 100 100" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${stop.name}"><image href="assets/journey/destinations.png" width="300" height="400"/></svg>
     <div class="journey-reveal-rays" aria-hidden="true"></div>
     <div class="journey-reveal-lock" aria-hidden="true"><span>${lock}<b>?</b></span><span>${lock}<b>?</b></span></div>
-    <div class="journey-reveal-particles" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="--angle:${i * 20}deg;--distance:${115 + i % 4 * 24}px;--delay:${i % 3 * .06}s">${i % 3 ? '✦' : '★'}</i>`).join('')}</div>
-    <div class="journey-reveal-copy"><p class="journey-reveal-kicker">NEW DESTINATION UNLOCKED</p><p class="journey-reveal-welcome">การเดินทางพาคุณมาถึง</p><h2 id="journeyRevealTitle">${stop.name}</h2><p>${stop.description}</p><span class="journey-reveal-score">★ ${number(stop.points)} แต้มแห่งความพยายาม</span><button type="button" class="journey-dialog-action">ออกเดินทางต่อ ✦</button></div>
+    <div class="journey-reveal-particles" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="--angle:${i * 20}deg;--distance:${115 + i % 4 * 24}px;--delay:${i % 3 * .06}s">${i % 3 ? '✦' : star}</i>`).join('')}</div>
+    <div class="journey-reveal-copy"><p class="journey-reveal-kicker">NEW DESTINATION UNLOCKED</p><p class="journey-reveal-welcome">การเดินทางพาคุณมาถึง</p><h2 id="journeyRevealTitle">${stop.name}</h2><p>${stop.description}</p><span class="journey-reveal-score">${star} ${number(stop.points)} แต้มแห่งความพยายาม</span><button type="button" class="journey-dialog-action">ออกเดินทางต่อ ✦</button></div>
     <button type="button" class="journey-reveal-skip" aria-label="ปิดฉากค้นพบจุดหมาย">ข้าม / ปิด ×</button>
   </div>`;
   reveal.querySelector('.journey-dialog-action').addEventListener('click', () => reveal.close());
   reveal.querySelector('.journey-reveal-skip').addEventListener('click', () => reveal.close());
   reveal.showModal();
 }
-function maybeReveal() {
-  if (!isVisible() || activeReveal || detail.open || journal.open || motion.position !== journey.position) return;
-  const stage = discoveries.next(journey.reached);
-  if (stage) showReveal(journey.stops[stage - 1]);
-}
 reveal.addEventListener('close', () => {
   if (reveal.open) return;
-  if (activeReveal && !activeReveal.replay) discoveries.acknowledge(activeReveal.stage);
   activeReveal = null;
-  maybeReveal();
 });
-detail.addEventListener('close', maybeReveal);
-journal.addEventListener('close', maybeReveal);
 el('journeyReplay').addEventListener('click', () => {
   const stop = journey.stops[replayStage - 1];
   if (!stop?.unlocked) return;
