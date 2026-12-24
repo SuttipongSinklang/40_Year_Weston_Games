@@ -1,0 +1,170 @@
+/* Walk of Life-inspired paper signs and lettering. Icons and scenery stay unchanged. */
+:root{
+  --font-th:'Mitr','Mali',sans-serif;
+  --font-num:'Nunito','Mitr',sans-serif;
+  --font-sign:'Lilita One','Mali','Mitr',sans-serif;
+  --frame-ink:#29383b;
+  --frame-paper:#fff9e9;
+  --frame-teal:#5ab1bf;
+  --frame-shadow:0 3px 0 #29383b;
+}
+body{font-weight:500}
+button,input,select,textarea{font-family:var(--font-th)}
+h1,h2,h3,h4{font-family:var(--font-sign);font-weight:700}
+.lb-name,.feed-item h4,.profile-field,.t-field{font-weight:600}
+.lb-ava img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.profile-info h1,.page-head h2,.journey-heading h2,.profile-heading h2,.dialog-heading h2,.t-dialog-heading h2{font-family:var(--font-sign)}
+
+/* Soft paper interiors, inked edges and a small solid cartoon shadow. */
+.card,.lb-row,.t-card,.lb-cols,.feed-title,#friendsRow>p.t-intro,#lbTeam>p{
+  background:var(--frame-paper);border:2px solid var(--frame-ink);
+  border-radius:13px 17px 12px 15px;box-shadow:var(--frame-shadow);
+}
+.lb-cols{font-weight:700;color:var(--frame-ink);padding-block:9px}
+.feed-title{font-family:var(--font-sign);color:var(--frame-ink);text-shadow:none}
+#friendsRow>p.t-intro{color:var(--frame-ink)!important;text-shadow:none!important;line-height:1.85}
+#lbTeam>p{color:var(--frame-ink)!important;padding:14px 16px!important;line-height:1.85}
+.page-head:not(.run-heading)>h2{
+  padding:10px 12px;border:2px solid var(--frame-ink);border-radius:12px 16px 11px 14px;
+  background:var(--frame-teal);box-shadow:var(--frame-shadow),inset 0 0 0 2px #eafff2;
+  color:#fffaf0;text-shadow:0 2px 0 #326c78;line-height:1.45;margin-bottom:16px;
+}
+.pill,.cal-nav button,.nav-btn label,.stats-toggle,.streak-banner{
+  border:2px solid var(--frame-ink);border-radius:9px 12px 9px 11px;box-shadow:0 2px 0 var(--frame-ink);
+}
+.pill,.nav-btn label{font-weight:700}
+.pill.active,.nav-btn.active label{border-color:var(--frame-ink)}
+.pill:active,.cal-nav button:active{box-shadow:none;transform:translateY(2px)}
+.lb-name .you-chip{font-family:var(--font-th);font-weight:700}
+.summary-card h3{border-bottom:2px dashed #d4c6a5;padding-bottom:10px;font-size:15px}
+.summary-card .summary-icon{width:27px;height:30px;object-fit:contain;vertical-align:middle;margin-right:5px}
+.summary-row small,.cal-legend,.cal-head span{font-weight:600}
+.cal-nav h3{font-family:var(--font-sign);font-size:18px}
+.cal-day.today{border-color:var(--frame-ink)}
+.cal-day.done{border-color:#6e8774}
+.search-bar{border:2px solid var(--frame-ink);border-radius:12px 16px 12px 14px;background:var(--frame-paper);box-shadow:var(--frame-shadow);font-weight:600}
+.feed{gap:12px}
+.feed-event-art{flex:none;width:42px;height:46px;margin-top:2px;display:flex;align-items:center;justify-content:center}
+.feed-event-art img{display:block;width:100%;height:100%;object-fit:contain}
+.feed-item h4{line-height:1.7;font-family:var(--font-th)}
+.feed-meta{color:#647b87}
+.stat-card,.mission-card{background:var(--frame-paper);border:2px solid var(--frame-ink);border-radius:13px 16px 12px 14px;box-shadow:var(--frame-shadow)}
+.stat-card h3{font-family:var(--font-th);font-weight:700;line-height:1.45}
+.mission-card small,.tap-hint{line-height:1.6}
+.profile-info{background:var(--frame-paper);border:2px solid var(--frame-ink);border-radius:10px 14px 10px 12px;padding:7px 9px;margin-right:58px;box-shadow:0 3px 0 var(--frame-ink)}
+.profile-info h1{color:var(--frame-ink);text-shadow:none;flex-wrap:wrap;gap:4px 7px;line-height:1.5}
+.profile-info .goal-hint{font-weight:700;font-size:12px}
+.profile-info .xp-bar{width:100%;border-color:var(--frame-ink);background:#e9dec4;box-shadow:none}
+#toast{background:var(--frame-paper);color:var(--frame-ink);border:2px solid var(--frame-ink);border-radius:11px 15px 11px 13px;box-shadow:var(--frame-shadow);max-width:calc(100% - 30px);width:max-content;white-space:normal;text-align:center;font-size:12px;line-height:1.6}
+
+/* Running panels: apply the same lettering and borders without moving controls. */
+.run-heading{padding:10px 12px;border:2px solid var(--frame-ink);border-radius:12px 16px 12px 14px;background:var(--frame-paper);box-shadow:var(--frame-shadow);gap:8px}
+.run-heading h2{font-family:var(--font-sign);font-size:23px;color:var(--frame-ink)}
+.run-eyebrow{font-family:var(--font-th);font-size:10px}
+.run-status{border:1.5px solid var(--frame-ink);background:#edf5e9;border-radius:9px;font-family:var(--font-th);font-weight:700;font-size:9px;padding:6px 8px}
+.run-tabs{border:2px solid var(--frame-ink);border-radius:10px 14px 10px 12px;padding:4px;background:var(--frame-paper);gap:4px}
+.run-tabs button{font-weight:700;border-radius:7px;min-height:44px;font-size:12px}
+.run-tabs button.active{box-shadow:inset 0 -3px var(--frame-teal);background:#e2f1ed}
+.run-activity{border:2px solid var(--frame-ink);border-radius:12px;background:var(--frame-paper);padding:10px}
+.run-activity legend{font-weight:700;padding-inline:5px}
+.run-activity label{border-color:#84958c;border-radius:8px;font-weight:600}
+.run-metrics{background:var(--frame-paper);border:2px solid var(--frame-ink);border-radius:13px 17px 12px 15px;padding:18px 8px 12px;margin-top:12px;box-shadow:var(--frame-shadow)}
+.run-metrics::before{display:none}
+.run-time>span,.run-distance>span,.run-metric-pair span{font-weight:700}
+.run-metric-pair{border:2px solid var(--frame-ink);border-radius:12px;background:var(--frame-paper);padding:12px 8px;box-shadow:var(--frame-shadow)}
+.run-map-settings,.run-map-center,.run-detail-basemap{font-family:var(--font-th);border:2px solid var(--frame-ink);border-radius:9px;background:var(--frame-paper);box-shadow:0 2px 0 var(--frame-ink)}
+#screen-run .run-primary,#screen-run .run-secondary,.run-detail-dialog .run-primary,.run-detail-dialog .run-secondary{border:2px solid var(--frame-ink);border-radius:11px 14px 11px 13px;box-shadow:var(--frame-shadow);font-family:var(--font-th);font-weight:700}
+.run-options,.run-settings .card,#runTreadmillPanel{border:2px solid var(--frame-ink);border-radius:12px;background:var(--frame-paper);box-shadow:var(--frame-shadow)}
+
+/* Dialogs, form fields and text-bearing buttons. */
+.player-dialog,.t-dialog,#profileDialog,.journey-dialog{
+  border:3px solid var(--frame-ink);border-radius:18px 24px 18px 21px;
+  background:var(--frame-paper);box-shadow:0 5px 0 var(--frame-ink),0 20px 60px #19384866;
+  font-family:var(--font-th);
+}
+.dialog-heading,.t-dialog-heading,.profile-heading{border-bottom:2px dashed #cfc19e;padding-bottom:12px;margin-bottom:14px}
+.dialog-heading h2,.t-dialog-heading h2,.profile-heading h2,.journey-dialog h3{line-height:1.5}
+.dialog-heading button,.t-close,.profile-close,.journey-dialog-close{border:2px solid var(--frame-ink);background:var(--frame-paper);color:var(--frame-ink);box-shadow:0 2px 0 var(--frame-ink)}
+.profile-field input,.profile-field select,.t-field input,.t-field textarea{border:2px solid #566e6b;border-radius:9px 12px 9px 11px;background:#fffef7;font-family:var(--font-th);box-shadow:inset 0 2px 0 #e8e0c9}
+.profile-field input[aria-invalid=true],.profile-field select[aria-invalid=true],.t-field input[aria-invalid=true],.t-field textarea[aria-invalid=true]{border-color:#bd4b3d}
+.profile-photo,.profile-lineline,.journey-journal-rule{border:2px solid var(--frame-ink);border-radius:12px 16px 12px 14px;box-shadow:0 3px 0 #aebda5}
+.profile-photo h3,.profile-lineline h3{font-family:var(--font-sign)}
+.profile-save,.profile-secondary,.t-btn-primary,.t-btn-secondary,.t-btn-danger,.t-chip,.mission-claim,.journey-dialog-action{border:2px solid var(--frame-ink);border-radius:10px 14px 10px 12px;box-shadow:var(--frame-shadow);font-family:var(--font-th);font-weight:700}
+.profile-open{font-family:var(--font-th);font-weight:700;border:2px solid var(--frame-ink);border-radius:9px 12px 9px 11px;box-shadow:0 2px 0 var(--frame-ink)}
+.t-state:not(:empty),.t-actions>.t-help{padding:12px;border:2px solid var(--frame-ink);border-radius:12px;background:var(--frame-paper);box-shadow:var(--frame-shadow);color:var(--frame-ink)}
+.t-card-title{font-family:var(--font-th);font-weight:700}
+.t-badge{border-color:#748a80;font-weight:600}
+
+/* Travel HUD and map text retain the approved illustrations. */
+.journey-hud{border-bottom:2px solid var(--frame-ink);box-shadow:0 4px 0 #29383b44}
+.journey-heading h2{font-family:var(--font-sign);font-size:29px;font-weight:700}
+.journey-eyebrow{font-family:var(--font-num);letter-spacing:1.2px}
+.journey-score-panel{border:2px solid var(--frame-ink);border-radius:12px 17px 12px 15px;background:var(--frame-paper);box-shadow:0 3px 0 #29383b55}
+.journey-score-panel span:not(#journeyProgressFill),.journey-score-panel>p{font-family:var(--font-th);font-weight:600}
+.journey-postcard,.journey-mystery-label,.journey-start-label,.journey-checkpoint-label,.journey-you{border:2px solid var(--frame-ink);background:var(--frame-paper);box-shadow:0 3px 0 #29383b66}
+.journey-postcard>b{font-family:var(--font-sign);font-weight:700;font-size:15px}
+.journey-postcard small,.journey-mystery-label small,.journey-checkpoint-label small{font-weight:600}
+.journey-map-caption{border:1.5px solid var(--frame-ink);border-radius:9px;background:var(--frame-paper);box-shadow:0 2px 0 #29383b55;font-family:var(--font-th);font-weight:600}
+.journey-detail-points{border:1.5px solid var(--frame-ink);border-radius:10px;font-weight:600}
+.badge-chip{border-radius:10px 13px 10px 12px}
+.badge-chip.earned{border:2px solid var(--frame-ink);box-shadow:0 2px 0 var(--frame-ink)}
+.badge-chip small{font-family:var(--font-th);font-weight:600;line-height:1.5}
+.journey-reveal-copy h2{font-family:var(--font-sign);font-weight:700}
+
+@media(max-width:359px){.page-head:not(.run-heading)>h2{font-size:20px}.profile-info{padding:5px 7px}.profile-info .goal-hint{font-size:10px}.run-heading{padding:9px}.run-heading h2{font-size:21px}.run-status{padding:5px 6px;font-size:8px}.lb-name{font-size:12px}.feed-item h4{font-size:12px}}
+
+/* Readable supporting copy: reserve the handwritten face for display headings. */
+body{font-size:14px;line-height:1.6}
+.page-head:not(.run-heading)>h2{background:#2f7180;color:#fffdf2;text-shadow:none}
+.pill.active{color:var(--frame-ink)}
+.nav-btn label{font-size:11px;line-height:1.5;padding:3px 8px}
+.lb-cols{font-size:12px}
+.lb-name{font-size:14px;line-height:1.6}
+.lb-name .you-chip{font-size:11px;vertical-align:1px;color:var(--frame-ink)}
+.lb-flame{font-size:14px}
+.feed-item h4{font-size:14px;font-weight:500;line-height:1.75;color:#293e46}
+.feed-meta,.feed-meta button{font-size:12px;color:#465f6c}
+.friend small{font-size:12px;color:#293e46;background:var(--frame-paper);padding:2px 5px;border-radius:6px;text-shadow:none}
+.search-bar{font-size:14px;color:#4c6470}
+.summary-row small,.cal-legend,.cal-head span{font-size:12px;color:#405860;line-height:1.6}
+#screen-calendar .summary-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 0}
+#screen-calendar .summary-row>div{padding-inline:8px;border-left:0}
+#screen-calendar .summary-row>div:nth-child(even){border-left:2px solid var(--cream-dk)}
+.cal-day{font-size:15px}
+.stat-card h3{font-size:12px;color:#405860}
+.streak-banner,.stats-toggle{font-size:13px}
+.mission-card small,.tap-hint{font-size:12px;color:#40545c}
+.tap-hint{color:#6b4b12}
+.profile-intro,.profile-photo p,.profile-lineline .profile-status,.profile-status,.t-intro,.t-help,.t-message{font-size:13px;line-height:1.8;color:#40565f}
+.profile-field,.t-field{font-size:14px}
+.t-card-sub{font-size:12px;color:#40565f}
+.t-badge{font-size:12px;color:#40565f}
+.t-card-you{font-size:11px;color:var(--frame-ink)}
+.run-eyebrow{font-size:12px;color:#40565f}
+.run-status{font-size:12px;padding:6px 9px;color:#293e46}
+.run-activity legend,.run-activity label{font-size:13px;color:#40565f}
+.run-time>span,.run-distance>span,.run-distance small,.run-metric-pair span,.run-metric-pair small{font-size:12px;color:#40565f}
+.run-help,.run-online-note,.run-message,#screen-run .run-help,.run-detail-dialog .run-help{font-size:13px;line-height:1.8;color:#40565f}
+.run-detail-metrics span:not(.run-stat-symbol){font-size:12px;color:#40565f}
+.journey-eyebrow{font-size:10px;color:#3d5553;letter-spacing:1px}
+.journey-score-panel span:not(#journeyProgressFill){font-size:12px;color:#354f4d}
+.journey-score-panel>p{font-size:12px;color:#354f4d;line-height:1.6;margin-top:0}
+.journey-map-caption{font-size:11px;color:#354f4d;padding:5px 10px}
+.journey-you,.journey-start-label{font-size:12px;color:#354f4d;font-weight:600}
+.journey-postcard>b{font-size:16px;color:#243d3b}
+.journey-postcard small,.journey-mystery-label small{font-size:12px;color:#354f4d}
+.journey-checkpoint-label{font-size:14px;color:#354f4d;padding:4px 8px}
+.journey-checkpoint-label small{font-size:11px;color:#354f4d}
+.journey-open-prompt{font-size:12px;color:#77501c;font-weight:600}
+.journey-stage-number{font-size:11px;background:#3c6c61}
+.journey-dialog>p:not(.journey-eyebrow){font-size:14px;line-height:1.85;color:#354f4d}
+.journey-journal-rule strong{font-size:14px;color:#294c39}
+.journey-journal-rule span{font-size:13px;color:#354f4d;line-height:1.9}
+.journey-detail-points,.journey-dialog-action,.journey-replay{font-size:14px;color:#405047}
+.journey-dialog-action{color:#fff}
+.journey-dialog .journey-journal-footnote{font-size:12px!important;color:#40565f}
+.journey-badges-loading{font-size:13px;color:#40565f}
+.badge-chip small{font-size:12px;color:#354f4d;font-weight:500}
+.badge-chip:not(.earned){opacity:1;filter:none;background:#edece3;border-color:#a6ae9d}
+.badge-chip:not(.earned) .badge-art{filter:grayscale(1);opacity:.55}
+@media(max-width:359px){.lb-name{font-size:13px}.feed-item h4{font-size:13px}.run-status{font-size:11px}.run-heading h2{font-size:20px}.run-activity label{font-size:12px}.journey-score-panel span:not(#journeyProgressFill),.journey-score-panel>p{font-size:12px}}

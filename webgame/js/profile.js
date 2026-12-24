@@ -28,6 +28,9 @@ function showPhoto(blob){
   if(previewUrl){preview.src=previewUrl;preview.hidden=false;}else{preview.removeAttribute('src');preview.hidden=true;}
   document.getElementById('profileRemovePhoto').hidden=!blob;
 }
+function showDefaultAvatar(avatar){
+  const img=document.createElement('img');img.src='assets/icons/profile-avatar.png';img.alt='ตัวละครผู้เล่น';avatar.replaceChildren(img);
+}
 function applyRecord(){
   window.westonProfile=record;
   window.dispatchEvent(new CustomEvent('profilechange',{detail:record}));
@@ -38,8 +41,8 @@ function applyRecord(){
   const avatar=document.getElementById('profileButton');
   avatar.replaceChildren();
   if(record?.photo){const img=document.createElement('img');img.src=URL.createObjectURL(record.photo);img.alt='หัวตัวละครของคุณ';img.onload=()=>URL.revokeObjectURL(img.src);avatar.append(img);}
-  else if(lineLinked?.linePictureUrl){const img=document.createElement('img');img.src=lineLinked.linePictureUrl;img.alt='รูปโปรไฟล์จาก LINE';img.referrerPolicy='no-referrer';img.onerror=()=>{avatar.replaceChildren();avatar.textContent='😎';};avatar.append(img);}
-  else{avatar.textContent='😎';}
+  else if(lineLinked?.linePictureUrl){const img=document.createElement('img');img.src=lineLinked.linePictureUrl;img.alt='รูปโปรไฟล์จาก LINE';img.referrerPolicy='no-referrer';img.onerror=()=>showDefaultAvatar(avatar);avatar.append(img);}
+  else{showDefaultAvatar(avatar);}
 }
 function fill(){
   source=null;crop.hidden=true;dirty=false;photo=record?.photo??null;photoRevision=record?.photo_revision??null;showPhoto(photo);

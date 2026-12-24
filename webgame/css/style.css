@@ -269,7 +269,9 @@ body{
 .lb-list{display:flex; flex-direction:column; gap:7px}
 .lb-cols{
   display:grid; grid-template-columns:52px 1fr 92px; align-items:center;
-  font-size:11.5px; color:#4A6284; padding:0 6px 2px;
+  font-size:11.5px; color:#4A6284; padding:9px 10px 9px 6px;
+  background:var(--cream); border:2px solid var(--cream-dk); border-radius:12px;
+  box-shadow:0 3px 0 rgba(30,58,95,.12);
 }
 .lb-cols span:nth-child(2){text-align:left; padding-left:6px}
 .lb-cols span:last-child{text-align:right}
@@ -365,9 +367,8 @@ body{
 }
 .cal-day.dim{color:#B9C7D6}
 .cal-day.done{background:#fff; border:1.5px solid var(--cream-dk)}
-.cal-day.done::after{content:'🔥'; font-size:9px; line-height:1; margin-top:1px}
+.cal-day.done::after{content:'';width:14px;height:16px;background:url('../assets/icons/fire.png') center/contain no-repeat;margin-top:1px}
 .cal-day.today{background:var(--orange); color:#fff; border:1.5px solid var(--orange-dk); box-shadow:0 3px 6px rgba(222,155,31,.4)}
-.cal-day.today::after{content:'แตะเพื่อเริ่ม!'; font-size:6.5px; font-family:var(--font-th); font-weight:500; margin-top:1px}
 .cal-legend{display:flex; gap:14px; margin-top:10px; font-size:11px; color:#5B7191}
 .cal-legend .dot{display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; vertical-align:-1px}
 .dot.done{background:#fff; border:1.5px solid var(--cream-dk)}
@@ -404,7 +405,17 @@ body{
 .friend-ava i.on{background:var(--green-lt)}
 .friend.add .friend-ava{background:var(--orange); color:#fff; font-size:26px; font-weight:600; border-color:var(--orange-dk)}
 .friend small{font-size:10.5px; color:#fff; font-weight:500; text-shadow:0 1px 3px rgba(30,58,95,.4); white-space:nowrap; overflow:hidden; max-width:64px; text-overflow:ellipsis}
-.feed-title{font-size:15px; font-weight:600; color:#fff; text-shadow:0 2px 4px rgba(30,58,95,.35); margin:8px 2px 10px}
+.feed-title{
+  font-size:15px; font-weight:600; color:var(--navy); margin:8px 0 10px; padding:9px 13px;
+  background:var(--cream); border:2px solid var(--cream-dk); border-radius:12px;
+  box-shadow:0 3px 0 rgba(30,58,95,.12);
+}
+#friendsRow>p.t-intro{
+  flex:0 0 100%; padding:10px 13px; background:var(--cream);
+  border:2px solid var(--cream-dk); border-radius:12px;
+  box-shadow:0 3px 0 rgba(30,58,95,.12);
+  color:var(--navy)!important; text-shadow:none!important;
+}
 .feed{display:flex; flex-direction:column; gap:9px}
 .feed-item{display:flex; gap:11px; padding:12px 13px; align-items:flex-start}
 .feed-item .lb-ava{margin-top:2px}
@@ -489,7 +500,7 @@ body{
 /* ── ปฏิทินจริง + เหรียญตรา (calendar-home / achievements-home) ── */
 .dot.match{background:var(--orange)}
 .cal-day.matchday::after{content:'🏆';font-size:7px;line-height:1;margin-top:1px;display:block}
-.cal-day.done.matchday::after{content:'🔥 🏆';font-size:7px;line-height:1;margin-top:1px}
+.cal-day.done.matchday::after{content:'🏆';width:30px;height:16px;padding-left:16px;box-sizing:border-box;background-position:left center;background-size:14px 16px;font-size:10px;line-height:16px;margin-top:1px}
 .badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .badge-chip{
   display:flex;flex-direction:column;align-items:center;gap:4px;width:78px;

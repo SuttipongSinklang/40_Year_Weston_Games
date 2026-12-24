@@ -67,9 +67,12 @@ async function loadFeed() {
     return;
   }
   const iconFor = { mission: '🎯', match: '🏆', achievement: '🏅' };
+  const eventArt = { achievement: 'assets/badges/gold-star-medal.png', match: 'assets/icons/rank.png' };
   feed.innerHTML = data.map(event => `
     <div class="feed-item card">
-      <span class="lb-ava">${iconFor[event.kind] || '✨'}</span>
+      ${eventArt[event.kind]
+        ? `<span class="feed-event-art" aria-hidden="true"><img src="${eventArt[event.kind]}" alt=""></span>`
+        : `<span class="lb-ava">${iconFor[event.kind] || '✨'}</span>`}
       <div>
         <h4>${escapeHtml(event.text)}</h4>
         <div class="feed-meta"><span>${new Date(event.created_at).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} น.</span></div>

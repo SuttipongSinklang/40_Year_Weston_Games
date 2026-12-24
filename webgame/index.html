@@ -7,13 +7,14 @@
 <title>Weston Fit Quest</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600;700&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=32">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Mali:wght@400;500;600;700&family=Mitr:wght@400;500;600;700&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=35">
 <link rel="stylesheet" href="assets/vendor/leaflet/dist/leaflet.css">
 <link rel="stylesheet" href="css/running.css?v=5">
 <link rel="stylesheet" href="css/profile.css?v=5">
-<link rel="stylesheet" href="css/tournament.css?v=1">
+<link rel="stylesheet" href="css/tournament.css?v=3">
 <link rel="stylesheet" href="css/goal-map.css?v=20261019-4">
+<link rel="stylesheet" href="css/text-frame-theme.css?v=20261019-6">
 <script type="importmap">
 {
   "imports": {
@@ -39,7 +40,7 @@
     <!-- HUD บน (mockup ตามรูปอ้างอิง) -->
     <header class="hud-top">
       <div class="profile-row">
-        <button class="avatar" id="profileButton" type="button" aria-label="ข้อมูลผู้เล่นและรูปตัวละคร"><span>😎</span></button>
+        <button class="avatar" id="profileButton" type="button" aria-label="ข้อมูลผู้เล่นและรูปตัวละคร"><img src="assets/icons/profile-avatar.png" alt="ตัวละครผู้เล่น"></button>
         <div class="profile-info">
           <h1><span class="goal-hint">เป้าหมายวันนี้</span><span class="goal-pct"><b id="goalPct">62</b>%</span></h1>
           <div class="xp-bar"><div class="xp-fill" id="goalFill"></div></div>
@@ -149,7 +150,6 @@
         </div>
       </header>
       <div class="journey-map-shell">
-        <div class="journey-map-caption"><span aria-hidden="true">✦</span> ทุกก้าวเล็ก ๆ พาเราไปได้ไกล</div>
         <div id="journeyViewport" class="journey-viewport" role="region" aria-label="แผนที่การเดินทาง เลื่อนขึ้นเพื่อสำรวจจุดหมาย" tabindex="0">
           <div id="journeyWorld" class="journey-world">
             <svg id="journeyPath" class="journey-path" aria-hidden="true"></svg>
@@ -185,7 +185,7 @@
       </div>
 
       <div class="card summary-card">
-        <h3>🔥 สรุปเดือนนี้</h3>
+        <h3><img class="summary-icon" src="assets/icons/fire.png" alt="" aria-hidden="true"> สรุปเดือนนี้</h3>
         <div class="summary-row" id="calSummary">
           <div><b>21</b><small>วันที่ออกกำลังกาย</small></div>
           <div><b>1,240</b><small>แคลอรีที่เผาผลาญ</small></div>
@@ -403,8 +403,8 @@
     <p id="profileStatus" class="profile-status" role="status" aria-live="polite"></p><button id="profileRetry" class="profile-secondary" type="button">เชื่อมต่ออีกครั้ง</button>
   </form>
 </dialog>
-<script type="module" src="js/profile.js?v=15"></script>
-<script type="module" src="js/tournament.js?v=8"></script>
-<script type="module" src="js/main.js?v=20261019-1"></script>
+<script type="module" src="js/profile.js?v=16"></script>
+<script type="module" src="js/tournament.js?v=9"></script>
+<script type="module" src="js/main.js?v=20261019-4"></script>
 </body>
 </html>

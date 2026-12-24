@@ -12,6 +12,7 @@ const CATEGORY_LABEL = { single: 'เดี่ยว', team: 'ทีม' };
 const GENDER_LABEL = { male: 'ชาย', female: 'หญิง', mixed: 'ผสม' };
 const FORMAT_LABEL = { single_elim: 'แพ้คัดออก', round_robin: 'ลีกพบกันหมด' };
 const STATUS_LABEL = { registering: 'เปิดรับสมัคร', ongoing: 'กำลังแข่ง', completed: 'จบแล้ว', cancelled: 'ยกเลิก' };
+const SPORT_ART = { '🏓': 'assets/icons/table-tennis.png', '🏆': 'assets/icons/rank.png' };
 
 const el = id => document.getElementById(id);
 let wired = false;
@@ -86,7 +87,7 @@ function renderList() {
   state.textContent = '';
   list.innerHTML = visible.map(t => `
     <button type="button" class="t-card" data-t-open="${t.id}">
-      <span class="t-sport-ico" aria-hidden="true">${escapeHtml(t.sportIcon)}</span>
+      <span class="t-sport-ico" aria-hidden="true">${SPORT_ART[t.sportIcon] ? `<img src="${SPORT_ART[t.sportIcon]}" alt="">` : escapeHtml(t.sportIcon)}</span>
       <span class="t-card-mid">
         <span class="t-card-title">${escapeHtml(t.title)}</span>
         <span class="t-card-sub">${escapeHtml(t.sport)} · ${FORMAT_LABEL[t.format] || t.format} · ${t.participantCount}${t.maxParticipants ? `/${t.maxParticipants}` : ''} ราย</span>

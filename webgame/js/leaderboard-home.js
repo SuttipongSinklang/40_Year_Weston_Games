@@ -36,12 +36,12 @@ async function loadTeams() {
   return { teams: teams.data || [], members: members.data || [] };
 }
 
-function rowHtml({ rank, name, emoji, score, you, maxScore }) {
+function rowHtml({ rank, name, emoji, score, you, maxScore, playerAvatar = false }) {
   return `
   <div class="lb-row ${you ? 'you' : ''}">
     <div class="lb-rank">${rankCell(rank - 1)}</div>
     <div class="lb-player">
-      <span class="lb-ava">${emoji}</span>
+      <span class="lb-ava" aria-hidden="true">${playerAvatar ? '<img src="assets/icons/profile-avatar.png" alt="">' : emoji}</span>
       <span class="lb-name">${escapeHtml(name)}${you ? '<span class="you-chip">คุณ</span>' : ''}</span>
     </div>
     <div class="lb-score">
@@ -75,7 +75,7 @@ export async function renderLeaderboard() {
     } else {
       const maxScore = people[0].score;
       personList.insertAdjacentHTML('beforeend', people.map((p, i) =>
-        rowHtml({ rank: i + 1, name: p.name, emoji: p.emoji, score: p.score, you: p.you, maxScore })).join(''));
+        rowHtml({ rank: i + 1, name: p.name, emoji: p.emoji, score: p.score, you: p.you, maxScore, playerAvatar: true })).join(''));
     }
     const byTeam = new Map(teams.map(team => [team.id, { ...team, score: 0, members: 0 }]));
     for (const member of members) {
